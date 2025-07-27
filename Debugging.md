@@ -1,19 +1,23 @@
 # GDB
 
+## Starting
+
 You can attach `gdb` to an output file with something like:
 ```bash
 gdb ./main.out
 ```
 
+## Run
+
 This will take you into `gdb`'s CLI.
 From here, if you'd like to run the file you've attached to, you can simply type the `run` command:
 ```bash
-(gdb) run
+(gdb) r[un]
 ```
 
 To provide any arguments you simply add them after the run command:
 ```bash
-(gdb) run arg1 arg2
+(gdb) r[un] arg1 arg2
 ```
 
 ## Breakpoints
@@ -22,14 +26,21 @@ You can set breakpoints with the `break` command, followed by an identifier of w
 ```bash
 (gdb) break *main # This sets a breakpoint at the `main` function
 ```
+
+You can set relative breakpoints as well, like so:
+```bash
+(gdb) break *main + 51
+```
+
 These breakpoints will apply to all subsequent runs until removed.
 
 We can then remove this like so:
 ```bash
 (gdb) info b
  > Num     Type           Disp Enb Address    What
- >  1      breakpoint     keep y   0x004018c3 in *main at main.c: 25
- (gdb) del 1
+ >  1      breakpoint     keep y   0x004018c3 <main>
+ >  2      breakpoint     keep y   0x004018F6 <main+51>
+ (gdb) del break 1
 ```
 `info b` will list all the breakpoints along with their `id`'s, which can then be used to remove them on demand.
 
@@ -138,3 +149,41 @@ Now all following `si` or `ni` instructions will display the `$rip` in an addres
    0x5555555551a0 <main+23>:    cmp    DWORD PTR [rbp-0x4],0x1
    0x5555555551a4 <main+27>:    jg     0x5555555551bc <main+51>
 ```
+
+## Debugger Variables
+
+### Set
+
+You can define your own variables for use in `gdb` with the `set` command.
+
+Store the value in a register:
+```bash
+(gdb) set $my_var = $rdi
+```
+
+Store the value in memory:
+```bash
+(gdb) set $my_var = *(long *) $rsp
+```
+
+You're also able to override the application from the debugger, and manually set addresses and memory to what you want:
+```bash
+(gdb) set $rax = 0
+```
+This will actually zero out RAX.
+
+We can, of course, use casting to set hex values into registers as well. Say we want to move the stack pointer:
+```bash
+(gdb) set *(long *) $rsp = 0x1337
+```
+Wow, so cool.
+
+A potentially useful trick is to move the instruction pointer by hand:
+```bash
+(gdb) set $rip = *main + 51
+```
+Now the program will move to that offset in main, so we could potentially skip code we don't want to run for the purpose of testing.
+
+## Scripting
+
+
