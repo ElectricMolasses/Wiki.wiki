@@ -151,7 +151,7 @@ For example:
 Now all following `si` or `ni` instructions will display the `$rip` in an address format so you can better track where in the program you are.
 
 ```bash
-(gdb) display/4i *(long *) $rip
+(gdb) display/4i $rip
 2: x/4i $rip
 => 0x555555555198 <main+15>:    mov    QWORD PTR [rbp-0x10],rsi
    0x55555555519c <main+19>:    mov    QWORD PTR [rbp-0x18],rdx
