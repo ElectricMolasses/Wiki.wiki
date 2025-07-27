@@ -99,7 +99,7 @@ The format of `e(x)amine` is:
 - u: the unit size
 - f: the display format
 
-
+Examples:
 
 - /gx: giant hex
 - /d: signed numbers
