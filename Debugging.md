@@ -92,6 +92,13 @@ If we'd like to do something like view the top four quad words relative to the s
 
 #### Flags
 
+The format of `e(x)amine` is:
+
+`x/<n><u><f> <address>`
+- n: number of elements
+- u: the unit size
+- f: the display format
+
 - /gx: giant hex
 - /d: signed numbers
 - /u: unsigned numbers
@@ -186,4 +193,34 @@ Now the program will move to that offset in main, so we could potentially skip c
 
 ## Scripting
 
+These are written into `*.gdb` files and they are run with the `-x` flag that `gdb` provides. For example:
+```bash
+gdb -x my_script.gdb ./main.out
+```
 
+The scripts themselves take commands just as though you're using `gdb` yourself:
+```gdb
+b *main
+run arg1
+```
+
+We can get into some more complex automation as well, such as:
+```gdb
+b *main
+commands   # Everything in the command block will execute every time the above breakpoint is hit
+  silent # Silence the default messaging, still show explicit print
+  p/a $rip
+  continue
+end
+
+run arg1
+q
+```
+
+## Configuration
+
+`gdb`'s default configuration location is `~/.gdbinit`.
+This is simply a script that runs every command within every time gdb starts. Useful modifications here include setting the syntax for disassembly, as so:
+```gdb
+set disassembly-flavor intel
+```
