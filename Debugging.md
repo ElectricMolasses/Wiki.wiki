@@ -44,3 +44,24 @@ The `print` command can be used to get more specific information. For example, i
 (gdb) p[print] $rip
 > $3 = (void (*)()) 0x555555555189 <main>
 ```
+
+The `examine` command can be used to specify the format that you want to display information in as well. `examine` will dereference the value that you give it:
+```bash
+(gdb) x/i $rip # E(x)amine an (i)nstruction at $rip
+> 0x555555555189 <main>:       endbr64
+```
+As we can see, (void (*)()) was dereferenced. With this, we can then pass more detailed arguments to see more. We see the `<main>:` declaration on ...189, and if we want to see the instructions that follow we can prefix the number that we want `before` the `i`. For example:
+```bash
+(gdb) x/10i $rip
+> 0x555555555189 <main>:       endbr64
+> 0x55555555518d <main+4>:     push   rbp
+> 0x55555555518e <main+5>:     mov    rbp,rsp
+> 0x555555555191 <main+8>:     sub    rsp,0x20
+> 0x555555555195 <main+12>:    mov    DWORD PTR [rbp-0x4],edi
+> 0x555555555198 <main+15>:    mov    QWORD PTR [rbp-0x10],rsi
+> 0x55555555519c <main+19>:    mov    QWORD PTR [rbp-0x18],rdx
+> 0x5555555551a0 <main+23>:    cmp    DWORD PTR [rbp-0x4],0x1
+> 0x5555555551a4 <main+27>:    jg     0x5555555551bc <main+51>
+> 0x5555555551a6 <main+29>:
+>  lea    rdi,[rip+0xe57]       # 0x555555556004
+```
