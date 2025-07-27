@@ -66,6 +66,28 @@ As we can see, (void (*)()) was dereferenced. With this, we can then pass more d
 >  lea    rdi,[rip+0xe57]       # 0x555555556004
 ```
 
+If we'd like to do something like view the top four quad words relative to the stack pointer, we could use examine like so:
+```bash
+(gdb) x/4gx $rsp # E(x)amine the next 4 (g)iant he(x)'s, starting at the (r)egister (s)tack (p)ointer
+```
+
+## E(x)amine
+
+### Flags
+
+- /gx: giant hex
+- /d: signed numbers
+- /u: unsigned numbers
+- /a: address
+- - Note that gdb will try to provide additional information here, such as `<__libc_start_main+243>` if it's able to determine the location in code
+
+Print also accepts these flags, but since there's no automatic dereference we would need to leverage C style casting, which it supports, to do it manually. For example, the following two commands are equivalent:
+```bash
+(gdb) x/a $rsp
+(gdb) p/a *(long *) $rsp
+```
+
+`gdb` will store anything that you (p)rint into a variable. It will show you this by prepending the line with `$#`, where `#` is the number for that variable. You could then print that previous variable with `printf "%lx", $5`, if we wanted to print the variable marked as `$5` as a `long hex`. This can be used to make it easier to understand the data you're currently examining, if you understand how the program is storing that data and what the intent is.
 
 If we want to look at an entire function without already knowing how many instructions long that function is, we can use `disassemble`:
 ```bash
@@ -76,4 +98,35 @@ If we want to look at an entire function without already knowing how many instru
 > 0x555555555189 <+5>:         mov    rbp,rsp
 # ... Remainder of code
 > End of assembler dump.
+```
+
+## Stepping
+
+`si` will allow you to `step` into the instruction you're currently at.
+
+`ni` will allow you to move to the `next` instruction in the program.
+
+`finish` will run every instruction remaining in the current function. Once the function returns, control over each step will return to you.
+
+For example, if you're on a line that makes a `call` to a particular function, and you press `ni`, you will run the entire function behind the scenes and move to the next line of code in your current "scope". If you press `si`, the debugger will move into the start of that function and allow you to step through its instructions one by one as well.
+
+### Display
+
+This will set what gets logged with each step instruction.
+These instructions are cumulative, so if you run multiple, you will get the output of each on every step.
+
+For example:
+```bash
+(gdb) display/a $rip
+1: /a $rip = 0x555555555195 <main+12>
+```
+Now all following `si` or `ni` instructions will display the `$rip` in an address format so you can better track where in the program you are.
+
+```bash
+(gdb) display/4i *(long *) $rip
+2: x/4i $rip
+=> 0x555555555198 <main+15>:    mov    QWORD PTR [rbp-0x10],rsi
+   0x55555555519c <main+19>:    mov    QWORD PTR [rbp-0x18],rdx
+   0x5555555551a0 <main+23>:    cmp    DWORD PTR [rbp-0x4],0x1
+   0x5555555551a4 <main+27>:    jg     0x5555555551bc <main+51>
 ```
