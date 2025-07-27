@@ -65,3 +65,13 @@ As we can see, (void (*)()) was dereferenced. With this, we can then pass more d
 > 0x5555555551a6 <main+29>:
 >  lea    rdi,[rip+0xe57]       # 0x555555556004
 ```
+
+
+If we want to look at an entire function without already knowing how many instructions long that function is, we can use `disassemble`:
+```bash
+(gdb) disassemble main
+> 0x555555555189 <+0>:         endbr64
+> 0x555555555189 <+4>:         push   rbp
+> 0x555555555189 <+5>:         mov    rbp,rsp
+# ... Remainder of code
+```
