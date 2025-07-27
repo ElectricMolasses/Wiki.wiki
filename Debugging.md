@@ -114,6 +114,8 @@ If we want to look at an entire function without already knowing how many instru
 
 `finish` will run every instruction remaining in the current function. Once the function returns, control over each step will return to you.
 
+`continue` will resume normal application flow until you reach the next breakpoint, or the program terminates.
+
 For example, if you're on a line that makes a `call` to a particular function, and you press `ni`, you will run the entire function behind the scenes and move to the next line of code in your current "scope". If you press `si`, the debugger will move into the start of that function and allow you to step through its instructions one by one as well.
 
 ### Display
