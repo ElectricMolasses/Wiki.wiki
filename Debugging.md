@@ -16,6 +16,8 @@ To provide any arguments you simply add them after the run command:
 (gdb) run arg1 arg2
 ```
 
+## Breakpoints
+
 You can set breakpoints with the `break` command, followed by an identifier of where it should be set, for example:
 ```bash
 (gdb) break *main # This sets a breakpoint at the `main` function
@@ -37,6 +39,10 @@ gdb info reg[ister]
 ```
 The full word `register` works as well, but `gdb` allows for the short form, `reg`.
 
+## Logging
+
+### Print
+
 The `print` command can be used to get more specific information. For example, if we want to see the state of a single register:
 ```bash
 (gdb) p[rint] $rax
@@ -44,6 +50,8 @@ The `print` command can be used to get more specific information. For example, i
 (gdb) p[print] $rip
 > $3 = (void (*)()) 0x555555555189 <main>
 ```
+
+### Examine
 
 The `examine` command can be used to specify the format that you want to display information in as well. `examine` will dereference the value that you give it:
 ```bash
@@ -71,9 +79,7 @@ If we'd like to do something like view the top four quad words relative to the s
 (gdb) x/4gx $rsp # E(x)amine the next 4 (g)iant he(x)'s, starting at the (r)egister (s)tack (p)ointer
 ```
 
-## E(x)amine
-
-### Flags
+#### Flags
 
 - /gx: giant hex
 - /d: signed numbers
